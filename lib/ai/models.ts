@@ -45,3 +45,37 @@ export const reasoningModels: Array<Model> = [
 
 export const DEFAULT_MODEL_NAME: string = 'gpt-4o';
 export const DEFAULT_REASONING_MODEL_NAME: string = 'o1';
+
+// Reasoning model ids accepted by the server (documented in README and .env.example).
+export const VALID_REASONING_MODELS = [
+  'o1',
+  'o1-mini',
+  'o3-mini',
+  'deepseek-ai/DeepSeek-R1',
+  'gpt-4o',
+] as const;
+
+export type ValidReasoningModelId = (typeof VALID_REASONING_MODELS)[number];
+
+export const isValidReasoningModelId = (
+  id: string,
+): id is ValidReasoningModelId =>
+  (VALID_REASONING_MODELS as readonly string[]).includes(id);
+
+export function resolveReasoningModelId(
+  selectedReasoningModelId: string,
+  configuredModel: string | undefined = process.env.REASONING_MODEL,
+): string {
+  // An explicit selection from the model selector UI always wins.
+  if (selectedReasoningModelId !== DEFAULT_REASONING_MODEL_NAME) {
+    return selectedReasoningModelId;
+  }
+
+  // With no explicit selection, honor the server-configured REASONING_MODEL
+  // when it is a supported model, otherwise keep the default selection.
+  if (configuredModel && isValidReasoningModelId(configuredModel)) {
+    return configuredModel;
+  }
+
+  return selectedReasoningModelId;
+}
