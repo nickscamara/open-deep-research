@@ -4,15 +4,9 @@ import { openrouter } from '@openrouter/ai-sdk-provider';
 import { togetherai } from '@ai-sdk/togetherai';
 
 import { customMiddleware } from "./custom-middleware";
+import { VALID_REASONING_MODELS } from './models';
 // Type definition for valid reasoning models used for research and structured outputs
 type ReasoningModel = typeof VALID_REASONING_MODELS[number];
-
-// Valid reasoning models that can be used for research analysis and structured outputs
-const VALID_REASONING_MODELS = [
-  'o1', 'o1-mini', 'o3-mini',
-  'deepseek-ai/DeepSeek-R1',
-  'gpt-4o'
-] as const;
 
 // Models that support JSON structured output
 const JSON_SUPPORTED_MODELS = ['gpt-4o', 'gpt-4o-mini'] as const;
