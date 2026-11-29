@@ -2,11 +2,13 @@
 
 import { type CoreUserMessage, generateText } from 'ai';
 import { cookies } from 'next/headers';
+import { auth } from '@/app/(auth)/auth';
 import { models, reasoningModels } from '@/lib/ai/models';
 
 import { customModel } from '@/lib/ai';
 import {
   deleteMessagesByChatIdAfterTimestamp,
+  getChatById,
   getMessageById,
   updateChatVisiblityById,
 } from '@/lib/db/queries';
@@ -56,5 +58,17 @@ export async function updateChatVisibility({
   chatId: string;
   visibility: VisibilityType;
 }) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    throw new Error('Unauthorized');
+  }
+
+  const chat = await getChatById({ id: chatId });
+
+  if (!chat || chat.userId !== session.user.id) {
+    throw new Error('Unauthorized');
+  }
+
   await updateChatVisiblityById({ chatId, visibility });
 }
